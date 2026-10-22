@@ -36,7 +36,7 @@ def main():
     # Test_PcanBus().test_txrx()
     # configs = can.detect_available_configs('bmcan')
     can.set_driver_dll_dir('docs/CanDriverLib')
-    configs = can.detect_available_configs('zlgcan')
+    configs = can.detect_available_configs('bmcan')
 
     print(configs)
 
