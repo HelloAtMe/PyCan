@@ -10,7 +10,7 @@ import logging
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
-__version__ = '1.4.0'
+__version__ = '1.5.0'
 __all__ = [
     "VALID_INTERFACES",
     "ASCReader",

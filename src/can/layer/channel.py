@@ -97,6 +97,19 @@ class Channel:
         self._timing = value
 
     @classmethod
+    def _release_channel(cls, channel: "Channel"):
+        """Stop a channel and detach it from the class registry and its bus config.
+
+        Caller must hold :attr:`_class_lock`.
+        """
+        channel.stop()
+        for uplayer in channel.uplayers:
+            uplayer.unregister_channel(channel.index)
+        if channel.bus_config is not None:
+            channel.bus_config.channel = None
+        cls.channels[channel.index] = None
+
+    @classmethod
     def detect_available_bus_configs(cls):
         with cls._class_lock:
             new_config_dict: Dict[str, BusConfig] = {}
@@ -114,11 +127,7 @@ class Channel:
             for key, conf in old_config_dict.items():
                 if key not in new_config_dict and conf.channel is not None:
                     channel = conf.channel
-                    channel.stop()
-                    for uplayer in channel.uplayers:
-                        uplayer.unregister_channel(channel.index)
-                    cls.channels[channel.index] = None
-                    conf.channel = None
+                    cls._release_channel(channel)
                     logger.warning(
                         "The device on Channel %d could not be detected, disable channel %d.",
                         channel.index,
@@ -219,6 +228,50 @@ class Channel:
             cls.channels[channel_index] = channel
             logger.info("Channel %d was successfully created with '%s'.", channel_index, bus_config.name)
             return channel
+
+    @classmethod
+    def delete(cls, channel: Union[int, "Channel"]) -> bool:
+        """Delete a channel created by :meth:`new`.
+
+        Stops the channel, unregisters all its upper layers, frees the channel
+        slot and releases the bound bus config so it can be reused by a later
+        :meth:`new` call.
+
+        :param channel:
+            The channel index or the :class:`Channel` instance to delete.
+        :return:
+            ``True`` if the channel was deleted, ``False`` if no such channel
+            exists.
+        """
+        if isinstance(channel, Channel):
+            channel_index = channel.index
+            target: Optional[Channel] = channel
+        elif isinstance(channel, int) and not isinstance(channel, bool):
+            channel_index = channel
+            target = None
+        else:
+            raise TypeError("channel must be a channel index (int) or a Channel instance.")
+
+        if not 0 <= channel_index < cls.MAX_CHANNELS:
+            raise IndexError(
+                f"Channel index {channel_index} is out of range [0, {cls.MAX_CHANNELS - 1}]."
+            )
+
+        with cls._class_lock:
+            existing = cls.channels[channel_index]
+            if existing is None:
+                logger.warning("Channel %d does not exist; nothing to delete.", channel_index)
+                return False
+
+            if target is not None and existing is not target:
+                logger.warning(
+                    "Channel %d is not the given Channel instance; nothing to delete.", channel_index
+                )
+                return False
+
+            cls._release_channel(existing)
+            logger.info("Channel %d was successfully deleted.", channel_index)
+            return True
 
     def start(self):
         with self._state_lock:

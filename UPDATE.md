@@ -78,3 +78,17 @@
     4. 高频收发路径日志改为惰性格式化, 避免无谓的字符串构造
     5. UpperLayer 接收队列改为有界 Queue(maxsize=1000), 满队列时告警并丢弃
     6. 修正 ChannelState 与 available_bus_configs 拼写, 并导出 BusConfig
+
+
+## **更新版本号:** 1.5.0
+
+**更新时间:** 2026-12-26
+
+**作者:** Jackie
+
+**更新类型[BUGFIXED, FEATURE]:** FEATURE
+
+**更新内容:**
+1. 新增 Channel.delete 删除通道方法, 与 new 对称
+    1. 支持按通道索引或 Channel 实例删除
+    2. 删除时停止通道、注销 UpperLayer 并释放通道槽位与 bus_config 绑定
