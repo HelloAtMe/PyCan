@@ -985,7 +985,7 @@ class VectorBus(BusABC):
     def _detect_available_configs() -> Sequence["AutoDetectedVectorConfig"]:
         configs: list[AutoDetectedVectorConfig] = []
         channel_configs = get_channel_configs()
-        LOG.info("Found %d channels", len(channel_configs))
+        LOG.debug("Found %d channels", len(channel_configs))
 
         import re
         pattern = re.compile(r'Virtual Channel(.*)')
@@ -996,7 +996,7 @@ class VectorBus(BusABC):
                 (pattern.match(channel_config.name))
             ):
                 continue
-            LOG.info(
+            LOG.debug(
                 "Channel index %d: %s",
                 channel_config.channel_index,
                 channel_config.name,

@@ -124,7 +124,7 @@ class PcanBus(BusABC):
         state: BusState = BusState.ACTIVE,
         timing: Optional[Union[BitTiming, BitTimingFd]] = None,
         bitrate: int = 500000,
-        receive_own_messages: bool = True,
+        receive_own_messages: bool = False,
         **kwargs: Any,
     ):
         """A PCAN USB interface to CAN.

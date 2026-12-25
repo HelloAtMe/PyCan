@@ -13,6 +13,8 @@ import logging
  
 # from tests.test_app import TestApp 
 from tests.test_pcan import Test_PcanBus
+from tests.test_channel import test_channel
+
 import can
  
 def main(): 
@@ -33,12 +35,10 @@ def main():
  
     # runner.run(suite) 
     
-    # Test_PcanBus().test_txrx()
-    # configs = can.detect_available_configs('bmcan')
     can.set_driver_dll_dir('docs/CanDriverLib')
-    configs = can.detect_available_configs('bmcan')
 
-    print(configs)
+    test_channel()
+
 
  
 if __name__ == '__main__': 

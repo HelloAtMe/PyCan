@@ -10,6 +10,7 @@ import logging
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
+__version__ = '1.4.0'
 __all__ = [
     "VALID_INTERFACES",
     "ASCReader",
@@ -71,10 +72,15 @@ __all__ = [
     "notifier",
     "player",
     "set_logging_level",
+    "set_driver_dll_dir",
     "thread_safe_bus",
     "typechecking",
     "util",
     "viewer",
+    "Channel",
+    "ChannelState",
+    "UpperLayer",
+    "BusConfig",
 ]
 
 from . import typechecking  # isort:skip
@@ -125,10 +131,9 @@ from .notifier import Notifier
 from .thread_safe_bus import ThreadSafeBus
 from .util import set_logging_level
 from .dllpath import set_driver_dll_dir
+from .layer import BusConfig, Channel, ChannelState, UpperLayer
 
-with contextlib.suppress(PackageNotFoundError):
-    __version__ = version("python-can")
 
-log = logging.getLogger("can")
+log = logging.getLogger("pycan")
 
 rc: dict[str, Any] = {}
